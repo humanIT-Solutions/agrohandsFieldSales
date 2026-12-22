@@ -114,5 +114,5 @@ export const sampleBootstrap = (today = isoDay()) => ({
   visits: PAST_VISITS.map(([customerId, ago, outcome]) => ({ id: `V-${customerId}`, customerId, date: addDays(today, -ago), outcome })),
   schemes: schemes(today),
   target: { sales: 800000, salesDone: soFar(today, BILLS, 2, 3), collection: 250000, collectionDone: soFar(today, PAST_RECEIPTS.filter((row) => row[4] !== 'Cheque'), 2, 3) },
-  plan: ['C02', 'C03', 'C07', 'C11', 'C01', 'C10'],
+  routes: { [parseDay(today).getDay()]: ['C02', 'C03', 'C07', 'C11', 'C01', 'C10'], [(parseDay(today).getDay() + 1) % 7]: ['C04', 'C09', 'C05', 'C13'] },
 })

@@ -1,7 +1,7 @@
 # ERP side of Field Sales: plan for approval
 
-Status: **waiting for approval, nothing built.** `humanitbackend` rules: new tables and endpoints need the owner's go and the
-database approver's sign-off (PLATFORM_RULES §8). Dev and production share one database, so everything here is additive.
+Status: **plan and screens approved by the owner on 22 Dec 2026.** New tables and endpoints still need the approvers named in
+`humanitbackend` PLATFORM_RULES §8 before they are merged. Dev and production share one database, so everything here is additive.
 
 ## What the ERP already has, and the app reuses
 
@@ -28,7 +28,7 @@ database approver's sign-off (PLATFORM_RULES §8). Dev and production share one 
 | `customer_visits` | One visit: customer, user, day, check-in and check-out time and position, distance, GPS error, weak-GPS mark, outcome, note, revisit date, photo ids, `client_ref`, when the server received it |
 | `field_days` | Start and end of each person's day, with position |
 | `customer_shop_locations` | Each shop position: who saved it, when, state (current, waiting, refused), who approved |
-| `field_route_stops` | Planned shops by person and weekday, in order |
+| `field_route_stops` | Each salesperson's own route: shops by weekday, in order |
 | `field_records` | Links an order or receipt to the visit and the person, so `saleorder` and `receipts` need no new columns |
 | `customer_visit_flag_reviews` | What a manager decided about a flagged visit (same as `bank_visit_flag_reviews`) |
 
@@ -41,6 +41,7 @@ All use `auth`, answer `{ status, message, data }`, and take the user, company a
 | `GET /bootstrap` | App | Everything the app shows. Shape: `src/data/sample.js` → `sampleBootstrap` |
 | `POST /days` | App | Start or end day |
 | `POST /customer-locations` | App | `reason: first` is used at once; `reason: moved` waits for a manager |
+| `POST /route` | App | Saves the person's own route for one weekday |
 | `POST /visits/check-in`, `/visits/check-out` | App | Repeats the distance check on the server; stamps its own time beside the phone's |
 | `POST /orders` | App | Calls `createSaleOrder` with ERP prices and tax, sets the salesperson, writes `field_records`. Never trusts the phone's total |
 | `POST /receipts` | App | Calls `insertReceipt` with the bills to settle, writes `field_records` |
@@ -64,13 +65,13 @@ customer. A new module access, **Field Sales**, decides who opens them: a salesp
 3. ERP tracker screens, from the approved boards.
 4. First real distributor.
 
-## Decisions needed
+## Decisions
 
-| # | Question | Built in the app now |
+| # | Question | Answer (owner, 22 Dec 2026) |
 |---|---|---|
-| 1 | Does an order from the app wait for office approval before billing? | Yes, it arrives as an open sale order |
-| 2 | Must a visit last 5 minutes, as for banks? | The ERP sets it. "Shop closed" has no minimum |
-| 3 | Is a shop photo needed on every visit? | The ERP sets it. "Shop closed" always needs one |
-| 4 | Can an order go over the credit limit? | Allowed with a warning |
-| 5 | Location only at start, visits and end, or all day? | Only at those moments. All day needs a background permission, Play review and staff consent, and drains battery |
-| 6 | Who sets each day's route? | The ERP sends it; no route screen designed yet |
+| 1 | Does an order from the app wait for office approval before billing? | **Yes.** It arrives as an open sale order |
+| 2 | Location only at start, visits and end, or all day? | **Only at those moments.** No all-day tracking |
+| 3 | Who sets each day's route? | **The salesperson, in the app** (`My route`): shops and order for each weekday |
+| 4 | Must a visit last 5 minutes, as for banks? | Open. The ERP sets it. "Shop closed" has no minimum |
+| 5 | Is a shop photo needed on every visit? | Open. The ERP sets it. "Shop closed" always needs one |
+| 6 | Can an order go over the credit limit? | Open. Allowed with a warning now |

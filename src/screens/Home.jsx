@@ -4,7 +4,7 @@ import { distanceText, isoDay, minutesText, niceDate, niceTime, plural, rupees, 
 import { distanceM } from '../lib/geo'
 import { go } from '../lib/router'
 import { useLocate } from '../lib/useLocate'
-import { Bar, BusyButton, CustomerRow, Meter, say, useNow } from '../components/ui'
+import { Bar, BusyButton, CustomerRow, Empty, Meter, say, useNow } from '../components/ui'
 import Icon from '../components/Icon'
 import { nextStep } from './Schemes'
 
@@ -77,6 +77,10 @@ export default function Home() {
           <button type="button" className="here" onClick={() => go(`customers/${here.id}/visit`)}><Icon name="clock" /><span><b>You are at {here.name}</b>{minutesText(now - summary.open.inAt)} so far. Tap to continue.</span><Icon name="next" size={20} /></button>
         )}
         <DayCard state={state} today={today} summary={summary} />
+        {!summary.plan.length && !summary.day?.endedAt && (
+          <section className="box" aria-label="My route"><button type="button" className="row" onClick={() => go('route')}><span className="ava"><Icon name="flag" /></span>
+            <span className="row-text"><span className="row-name">Set your route</span><span className="row-meta">Choose the shops for each day</span></span><Icon name="next" size={20} /></button></section>
+        )}
         <section className="box money" aria-label="Dues">
           <button type="button" className="money-cell" onClick={() => go('customers')}><span>Outstanding</span><b>{rupees(board.due)}</b><span>{plural(board.dueCustomers, 'shop')}</span></button>
           <button type="button" className="money-cell" onClick={() => go('customers/filter/overdue')}><span>Overdue</span><b className="is-bad">{rupees(board.overdue)}</b><span>{plural(board.overdueCustomers, 'shop')}</span></button>
@@ -93,9 +97,9 @@ export default function Home() {
             <span className="row-text"><span className="row-name">{plural(board.customers, 'customer')}</span><span className="row-meta">{board.withoutLocation ? `${board.withoutLocation} without a shop location` : 'Every shop has a location'}</span></span><Icon name="next" size={20} />
           </button>
         </section>
-        {upNext.length > 0 && !summary.day?.endedAt && (
-          <section aria-label="Next on the route"><div className="sec-head" style={{ marginBottom: 8 }}><h2 className="sec-title">Next on the route</h2></div>
-            <div className="box">{upNext.map((row) => <CustomerRow key={row.id} row={row} meta={row.location ? row.place : `${row.place} · no location yet`} onClick={() => go(`customers/${row.id}`)} />)}</div>
+        {summary.plan.length > 0 && (
+          <section aria-label="My route"><div className="sec-head" style={{ marginBottom: 8 }}><h2 className="sec-title">Next on the route</h2><button type="button" className="link" onClick={() => go('route')}>My route</button></div>
+            <div className="box">{!upNext.length && <Empty title="Every shop on today's route is visited" />}{upNext.map((row) => <CustomerRow key={row.id} row={row} meta={row.location ? row.place : `${row.place} · no location yet`} onClick={() => go(`customers/${row.id}`)} />)}</div>
           </section>
         )}
         {near.length > 0 && (

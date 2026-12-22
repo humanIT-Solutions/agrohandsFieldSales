@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { allocateOldestFirst, customerRows, openBills } from '../data/logic'
 import { saveReceipt, useApp } from '../data/store'
-import { isoDay, niceDate, plural, round2, rupees, rupeesExact } from '../lib/format'
+import { isoDay, niceDate, plural, round2, rupees, rupeesExact, shortDate } from '../lib/format'
 import { back } from '../lib/router'
 import { Bar, Empty, say } from '../components/ui'
 import Icon from '../components/Icon'
@@ -41,7 +41,7 @@ export default function Collect({ id }) {
         <section aria-label="Bills this pays"><div className="sec-head" style={{ marginBottom: 8 }}><h2 className="sec-title">Bills this pays</h2><span className="sec-note">Oldest first</span></div>
           <div className="box">{bills.length ? bills.map((bill) => {
             const part = paid.get(bill.id)
-            return <div key={bill.id} className="row"><span className="row-text"><span className="row-name">{bill.no}</span><span className="row-meta">{bill.late ? <span className="is-bad">{plural(bill.late, 'day')} late</span> : `Due ${niceDate(bill.due)}`} · {rupees(bill.left)} left</span></span>
+            return <div key={bill.id} className="row"><span className="row-text"><span className="row-name">{bill.no}</span><span className="row-meta">{bill.late ? <span className="is-bad">{plural(bill.late, 'day')} late</span> : bill.due ? `Due ${niceDate(bill.due)}` : shortDate(bill.date)} · {rupees(bill.left)} left</span></span>
               <span className="row-end"><span className="row-amt">{part ? rupees(part.amount) : '–'}</span>{part && <span className={`st ${part.clears ? 'st-ok' : 'st-warn'}`}>{part.clears ? 'Cleared' : 'Part paid'}</span>}</span></div>
           }) : <Empty title="No open bills">This payment will be kept as an advance.</Empty>}</div>
           {advance > 0 && <p className="hint" style={{ marginTop: 8, borderRadius: 12 }}>{rupeesExact(advance)} is more than what is due. It stays as an advance.</p>}</section>

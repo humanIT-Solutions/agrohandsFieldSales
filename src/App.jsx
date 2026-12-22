@@ -10,6 +10,7 @@ import Customer from './screens/Customer'
 import Visit from './screens/Visit'
 import Order from './screens/Order'
 import Collect from './screens/Collect'
+import Route, { RouteShops, todayNumber } from './screens/Route'
 import Day from './screens/Day'
 import Account from './screens/Account'
 import { SchemeDetail, SchemeList } from './screens/Schemes'
@@ -30,6 +31,7 @@ function Screen({ route }) {
   if (area === 'schemes') return id ? <SchemeDetail id={id} /> : <SchemeList />
   if (area === 'purchases') return <Purchases />
   if (area === 'receipts') return <Receipts />
+  if (area === 'route') { const day = Number(id ?? todayNumber()); return action === 'add' ? <RouteShops weekday={day} /> : <Route weekday={day} /> }
   if (area === 'day') return <Day />
   if (area === 'account') return <Account />
   return <Home />

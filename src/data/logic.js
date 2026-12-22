@@ -1,5 +1,5 @@
 /** Every figure on the screens is worked out here, from what the ERP sent plus what is still on the phone. */
-import { daysBetween, round2 } from '../lib/format'
+import { daysBetween, parseDay, round2 } from '../lib/format'
 
 const sum = (rows, pick) => round2(rows.reduce((total, row) => total + pick(row), 0))
 
@@ -18,7 +18,7 @@ export const openBills = (state, today, customerId) => {
   const paid = paidOnPhone(state)
   return state.erp.bills
     .filter((bill) => !customerId || bill.customerId === customerId)
-    .map((bill) => ({ ...bill, left: round2(bill.total - bill.paid - (paid.get(bill.id) || 0)), late: Math.max(0, daysBetween(bill.due, today)) }))
+    .map((bill) => ({ ...bill, left: round2(bill.total - bill.paid - (paid.get(bill.id) || 0)), late: bill.due ? Math.max(0, daysBetween(bill.due, today)) : 0 }))
     .filter((bill) => bill.left > 0.005)
     .sort((first, second) => first.date.localeCompare(second.date))
 }
@@ -87,6 +87,7 @@ export const dashboard = (state, today) => {
 
 /** Where a customer stands on a scheme: what they have earned and what the next step needs. */
 export const schemeStanding = (scheme, bought = 0) => {
+  if (scheme.type === 'erp') return bought // worked out by the ERP, ready to show
   if (scheme.type === 'free_goods') {
     const earned = Math.floor(bought / scheme.buy) * scheme.free
     const into = bought % scheme.buy
@@ -139,6 +140,9 @@ export const allocateOldestFirst = (bills, amount) => {
   return { allocations, advance: Math.max(0, rest) }
 }
 
+/** The shops for a weekday (0 = Sunday). A change on this phone shows at once, before the ERP has it. */
+export const routeFor = (state, weekday) => state.routes[weekday] ?? state.erp.routes?.[weekday] ?? []
+
 /** Everything done on one day, in order: start, visits, end. */
 export const daySummary = (state, today) => {
   const day = state.day?.date === today ? state.day : null
@@ -147,7 +151,7 @@ export const daySummary = (state, today) => {
   const receipts = state.receipts.filter((receipt) => receipt.date === today)
   const path = [day?.start, ...visits.map((visit) => visit.in), day?.end].filter((point) => point?.lat != null)
   const seen = new Set(visits.map((visit) => visit.customerId))
-  const plan = state.erp.plan.map((customerId) => state.erp.customers.find((row) => row.id === customerId)).filter(Boolean)
+  const plan = routeFor(state, parseDay(today).getDay()).map((customerId) => state.erp.customers.find((row) => row.id === customerId)).filter(Boolean)
   return {
     day, visits, orders, receipts, path,
     open: state.visits.find((visit) => !visit.outAt) || null,

@@ -35,7 +35,7 @@ export function Purchases() {
         <Segments label="Show" options={[{ id: 'orders', name: 'Orders taken' }, { id: 'bills', name: 'Bills' }]} value={view} onChange={setView} /></div>
       <main className="body">{shown.length ? shown.map((row) => {
         const left = row.total - (row.paid || 0)
-        const [word, tone] = row.ref ? sendState(state, row) : view === 'orders' ? [row.status, row.status === 'Billed' ? 'st-ok' : ''] : left <= 0 ? ['Paid', 'st-ok'] : row.due < isoDay() ? ['Overdue', 'st-bad'] : ['Not due yet', '']
+        const [word, tone] = row.ref ? sendState(state, row) : view === 'orders' ? [row.status, row.status === 'Billed' ? 'st-ok' : ''] : left <= 0 ? ['Paid', 'st-ok'] : row.due && row.due < isoDay() ? ['Overdue', 'st-bad'] : ['Not due yet', '']
         return <button key={row.ref || row.id} type="button" className="row" onClick={() => go(`customers/${row.customerId}`)}><span className="row-text"><span className="row-name">{nameOf(row.customerId)}</span><span className="row-meta">{row.no || plural(row.lines.length, 'item')} · {shortDate(row.date)}</span></span><span className="row-end"><span className="row-amt">{rupees(row.total)}</span><span className={`st ${tone}`}>{word}</span></span></button>
       }) : <Empty title={words ? 'Nothing found' : 'No orders yet'}>{words ? 'Search by shop name or number.' : 'Tap + to take an order.'}</Empty>}</main>
     </>

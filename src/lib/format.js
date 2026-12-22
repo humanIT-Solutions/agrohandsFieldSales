@@ -2,7 +2,7 @@
 const inr0 = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 })
 const inr2 = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+export const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
 export const round2 = (value) => Math.round((Number(value) + Number.EPSILON) * 100) / 100
 export const rupees = (value) => `₹${inr0.format(Math.round(Number(value) || 0))}`
@@ -30,7 +30,7 @@ export const shortDate = (iso) => {
   const date = parseDay(iso)
   return `${pad(date.getDate())} ${MONTHS[date.getMonth()]}`
 }
-export const weekday = (iso) => DAYS[parseDay(iso).getDay()]
+export const weekday = (iso) => DAY_NAMES[parseDay(iso).getDay()].slice(0, 3)
 export const monthName = (iso) => `${MONTHS[parseDay(iso).getMonth()]} ${parseDay(iso).getFullYear()}`
 export const niceTime = (timestamp) => {
   const date = new Date(timestamp)

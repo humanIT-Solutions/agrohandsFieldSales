@@ -31,8 +31,8 @@ export default function Order({ id }) {
   const lines = state.erp.items.filter((item) => cart[item.id]).map((item) => ({ item, qty: cart[item.id] }))
   const totals = orderTotals(lines)
   const setQty = (itemId, qty) => setCart((before) => ({ ...before, [itemId]: qty }))
-  const schemeFor = (itemId) => liveSchemes(state, today).find((scheme) => scheme.itemId === itemId)
-  const overLimit = customer.due + totals.total - customer.creditLimit
+  const schemeFor = (itemId) => liveSchemes(state, today).find((scheme) => scheme.itemId === itemId || scheme.itemIds?.includes(itemId))
+  const overLimit = customer.creditLimit > 0 ? customer.due + totals.total - customer.creditLimit : 0
   const save = () => {
     saveOrder({ customerId: id, lines, totals, note: note.trim() })
     say(state.mode === 'sample' ? 'Order saved on this phone' : 'Order saved. Sending to the ERP.')
@@ -46,7 +46,7 @@ export default function Order({ id }) {
       <div key={item.id} style={{ borderBottom: '1px solid var(--line)' }}>
         <div className="row" style={{ borderBottom: 0 }}><span className="row-text"><span className="row-name">{item.name}</span><span className="row-meta">{item.pack} · {rupeesExact(lineAmounts(item, 1).total)}</span>
           <span className={`st ${item.stock === 0 || short ? 'st-bad' : item.stock < 80 ? 'st-warn' : 'st-ok'}`}>{item.stock === 0 ? 'Out of stock' : short ? `Only ${item.stock} in stock` : `${item.stock} in stock`}</span></span><Quantity item={item} qty={qty} onChange={(value) => setQty(item.id, value)} /></div>
-        {qty > 0 && scheme && <p className="hint"><Icon name="gift" size={18} />{scheme.name}: {nextStep(scheme, schemeStanding(scheme, (scheme.progress[id] || 0) + qty))} after this order</p>}
+        {qty > 0 && scheme && (scheme.type !== 'erp' || scheme.progress[id]) && <p className="hint"><Icon name="gift" size={18} />{scheme.name}: {nextStep(scheme, scheme.type === 'erp' ? scheme.progress[id] : schemeStanding(scheme, (scheme.progress[id] || 0) + qty))}{scheme.type === 'erp' ? '' : ' after this order'}</p>}
       </div>
     )
   }

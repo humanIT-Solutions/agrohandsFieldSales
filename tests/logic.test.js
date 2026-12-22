@@ -5,7 +5,7 @@ import { addDays, distanceText, isoDay, rupees } from '../src/lib/format'
 import { checkPosition, distanceM } from '../src/lib/geo'
 
 const TODAY = '2026-12-22'
-const state = (change = {}) => ({ erp: sampleBootstrap(TODAY), day: null, visits: [], orders: [], receipts: [], locations: {}, ...change })
+const state = (change = {}) => ({ erp: sampleBootstrap(TODAY), day: null, visits: [], orders: [], receipts: [], locations: {}, routes: {}, ...change })
 
 describe('check in', () => {
   const shop = { lat: 12.3042, lng: 76.2906 }
@@ -81,6 +81,17 @@ describe('the day', () => {
     expect(summary.day).toBe(null)
     expect(summary.visits).toHaveLength(1)
     expect(summary.plan.filter((stop) => stop.visited)).toHaveLength(1)
+  })
+  it('uses the route set for that weekday, and the one on this phone first', () => {
+    expect(daySummary(state(), TODAY).plan).toHaveLength(6)
+    expect(daySummary(state(), addDays(TODAY, 2)).plan).toHaveLength(0)
+    expect(daySummary(state({ routes: { 2: ['C11', 'C02'] } }), TODAY).plan.map((stop) => stop.customer.id)).toEqual(['C11', 'C02'])
+    expect(daySummary(state({ routes: { 2: [] } }), TODAY).plan).toHaveLength(0)
+  })
+  it('a bill without a due date is never late', () => {
+    const base = state()
+    base.erp.bills = [{ id: 'B', no: 'B', customerId: 'C02', date: '2026-01-01', due: null, total: 10, paid: 0 }]
+    expect(openBills(base, TODAY)[0].late).toBe(0)
   })
 })
 

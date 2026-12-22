@@ -9,7 +9,7 @@ import { sampleBootstrap } from './sample'
 const KEY = 'state-v1'
 const EMPTY = {
   ready: false, mode: null, session: null, signedOut: false, erp: null, loadedAt: null,
-  day: null, visits: [], orders: [], receipts: [], locations: {}, outbox: [], sentRefs: {},
+  day: null, visits: [], orders: [], receipts: [], locations: {}, routes: {}, outbox: [], sentRefs: {},
 }
 let state = EMPTY
 const listeners = new Set()
@@ -50,6 +50,9 @@ export const openLive = async (account) => {
   outbox.flush()
 }
 
+/** Once the ERP has a route its copy is used. Only days still waiting here stay as set on this phone. */
+const unsentRoutes = (before) => Object.fromEntries(before.outbox.filter((item) => item.type === 'route').map((item) => [item.body.weekday, item.body.customer_ids]))
+
 /** Fetch the latest from the ERP. Receipts the ERP now holds stop being counted a second time here. */
 export const refresh = async () => {
   if (state.mode !== 'live') return
@@ -57,7 +60,7 @@ export const refresh = async () => {
   const sentBefore = state.sentRefs
   const erp = await loadBootstrap(state.session)
   update((before) => ({
-    ...before, erp, loadedAt: Date.now(),
+    ...before, erp, loadedAt: Date.now(), routes: unsentRoutes(before),
     receipts: before.receipts.map((row) => (sentBefore[row.ref] ? { ...row, inErp: true } : row)),
     orders: before.orders.map((row) => (sentBefore[row.ref] ? { ...row, inErp: true } : row)),
   }))
@@ -106,6 +109,16 @@ export const checkOut = (ref, { outcome, note, revisitOn, fix }) => save((before
   const visit = visits.find((row) => row.ref === ref)
   return { ...before, visits, outbox: queue(before, 'checkOut', { visit_ref: ref, at: visit.outAt, outcome, note, revisit_on: revisitOn || null, photos: visit.photos, ...fix }) }
 })
+let routeTimer
+/** Saved on every tap; only the last version of a day is sent, a moment after the last tap. */
+export const saveRoute = (weekday, customerIds) => {
+  update((before) => {
+    const rest = before.outbox.filter((item) => !(item.type === 'route' && item.body.weekday === weekday))
+    return { ...before, routes: { ...before.routes, [weekday]: customerIds }, outbox: queue({ ...before, outbox: rest }, 'route', { weekday, customer_ids: customerIds }) }
+  })
+  clearTimeout(routeTimer)
+  routeTimer = setTimeout(() => outbox.flush(), 1500)
+}
 const openVisitRef = (before, customerId) => before.visits.find((visit) => !visit.outAt && visit.customerId === customerId)?.ref || null
 
 export const saveOrder = ({ customerId, lines, totals, note }) => {

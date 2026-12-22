@@ -91,6 +91,18 @@ describe('sending work', () => {
     store.saveShopLocation('C11', fix, 'first')
     expect(Object.keys(store.getState().locations)).toEqual(['C11'])
   })
+  it('sends only the last version of a day\'s route, and keeps it on screen until the ERP has it', async () => {
+    erp.online = false
+    store.saveRoute(4, ['C02'])
+    store.saveRoute(4, ['C02', 'C09'])
+    store.saveRoute(5, ['C01'])
+    expect(store.getState().outbox.map((item) => item.body)).toEqual([{ weekday: 4, customer_ids: ['C02', 'C09'] }, { weekday: 5, customer_ids: ['C01'] }])
+    expect(store.getState().routes[4]).toEqual(['C02', 'C09'])
+    erp.online = true
+    await store.refresh()
+    expect([...erp.records.values()].map((row) => row.path)).toEqual(['/field-sales/v1/route', '/field-sales/v1/route'])
+    expect(store.getState().routes).toEqual({})
+  })
   it('sample data never calls the ERP', async () => {
     store.openSample()
     store.startDay(fix)

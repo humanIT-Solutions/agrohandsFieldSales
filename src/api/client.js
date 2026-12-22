@@ -56,5 +56,6 @@ const PATHS = {
   order: '/field-sales/v1/orders',
   receipt: '/field-sales/v1/receipts',
   location: '/field-sales/v1/customer-locations',
+  route: '/field-sales/v1/route',
 }
 export const pushItem = async (session, item) => call('POST', PATHS[item.type], { session, body: { ...item.body, client_ref: item.ref } })

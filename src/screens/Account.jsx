@@ -4,7 +4,7 @@ import { niceTime, plural } from '../lib/format'
 import { swap } from '../lib/router'
 import { Bar, BusyButton, Empty } from '../components/ui'
 
-const KINDS = { day: 'Day start or end', checkIn: 'Check in', checkOut: 'Visit', order: 'Order', receipt: 'Payment', location: 'Shop location' }
+const KINDS = { day: 'Day start or end', checkIn: 'Check in', checkOut: 'Visit', order: 'Order', receipt: 'Payment', location: 'Shop location', route: 'My route' }
 export default function Account() {
   const state = useApp()
   const [busy, setBusy] = useState(false)

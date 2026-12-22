@@ -29,6 +29,7 @@ Until those endpoints exist, a real sign-in answers "Field Sales is not switched
 
 | Screen | What it does |
 |---|---|
+| My route | The salesperson picks the shops and their order for each weekday. Works without signal |
 | Home | Start day, today's route, outstanding, overdue, sales and collection targets, schemes close to a benefit |
 | Customers | List and map; overdue, visit due, no location; dues, bills, schemes and visits for each shop |
 | Check in and visit | Same rules as bank visits: within 100 m plus the phone's GPS error, minimum time, photo, outcome |

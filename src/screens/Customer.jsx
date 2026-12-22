@@ -19,14 +19,14 @@ export default function Customer({ id }) {
   const creditLeft = row.creditLimit - row.due
   return (
     <>
-      <Bar title={row.name} sub={`${row.contact} · ${row.place}`} backTo="customers">
-        <a className="tap" href={`tel:${row.mobile.replace(/\s/g, '')}`} aria-label={`Call ${row.contact}`}><Icon name="phone" /></a>
+      <Bar title={row.name} sub={[row.contact, row.place].filter(Boolean).join(' · ')} backTo="customers">
+        {row.mobile && <a className="tap" href={`tel:${row.mobile.replace(/\s/g, '')}`} aria-label={`Call ${row.contact || row.name}`}><Icon name="phone" /></a>}
       </Bar>
       <main className="body"><div className="pad">
         <section className="box" aria-label="Dues">
           <div className="money"><div><span>Outstanding</span><b>{rupees(row.due)}</b><span>{plural(row.billCount, 'open bill')}</span></div>
             <div><span>Overdue</span><b className={row.overdue ? 'is-bad' : ''}>{rupees(row.overdue)}</b><span>{row.overdue ? `up to ${plural(row.late, 'day')} late` : 'nothing late'}</span></div></div>
-          <div className="goal-note" style={{ padding: '10px 16px', borderTop: '1px solid var(--line)' }}><span>Credit limit {rupees(row.creditLimit)}</span><b className={creditLeft < 0 ? 'is-bad' : ''}>{creditLeft < 0 ? `${rupees(-creditLeft)} over` : `${rupees(creditLeft)} left`}</b></div>
+          {row.creditLimit > 0 && <div className="goal-note" style={{ padding: '10px 16px', borderTop: '1px solid var(--line)' }}><span>Credit limit {rupees(row.creditLimit)}</span><b className={creditLeft < 0 ? 'is-bad' : ''}>{creditLeft < 0 ? `${rupees(-creditLeft)} over` : `${rupees(creditLeft)} left`}</b></div>}
         </section>
         <section className="box" aria-label="Shop location">
           {row.location ? (
@@ -38,7 +38,7 @@ export default function Customer({ id }) {
         </section>
         <section aria-label="Open bills"><div className="sec-head" style={{ marginBottom: 8 }}><h2 className="sec-title">Open bills</h2></div>
           <div className="box">{bills.length ? bills.map((bill) => (
-            <div key={bill.id} className="row"><span className="row-text"><span className="row-name">{bill.no}</span><span className="row-meta">{shortDate(bill.date)} · due {niceDate(bill.due)}</span></span>
+            <div key={bill.id} className="row"><span className="row-text"><span className="row-name">{bill.no}</span><span className="row-meta">{shortDate(bill.date)}{bill.due ? ` · due ${niceDate(bill.due)}` : ''}</span></span>
               <span className="row-end"><span className="row-amt">{rupees(bill.left)}</span>{bill.late ? <span className="st st-bad">{plural(bill.late, 'day')} late</span> : <span className="st">Not due yet</span>}</span></div>
           )) : <Empty title="Everything is paid" />}</div>
         </section>
