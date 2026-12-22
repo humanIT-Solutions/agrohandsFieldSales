@@ -1,0 +1,42 @@
+{
+  "name": "agrohands-field-sales",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Agro Hands Field Sales: the app a distributor's sales executive uses to visit retailers, take orders, explain schemes and collect payments.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build:web": "vite build",
+    "update:url": "node scripts/update-url.js",
+    "sync": "cap sync",
+    "build": "npm run build:web && npm run update:url && npm run sync",
+    "android": "cap open android",
+    "ios": "cap open ios",
+    "assets": "capacitor-assets generate --iconBackgroundColor #ffffff --splashBackgroundColor #ffffff",
+    "test": "vitest run"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/app": "^8.1.3",
+    "@capacitor/camera": "^8.2.10",
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/geolocation": "^8.2.7",
+    "@capacitor/ios": "^8.7.1",
+    "@capacitor/network": "^8.0.2",
+    "@capacitor/splash-screen": "^8.0.3",
+    "@fontsource/poppins": "^5.3.1",
+    "leaflet": "1.9",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.1",
+    "@vitejs/plugin-react": "^5.0.0",
+    "fake-indexeddb": "^6.2.5",
+    "vite": "^7.0.0",
+    "vitest": "^3.2.4"
+  }
+}
