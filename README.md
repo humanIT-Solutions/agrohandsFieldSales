@@ -3,6 +3,8 @@
 The phone app for a distributor's sales executive: visit retailers, take purchase orders, explain schemes and collect
 payments. Android and iOS, built on the structure of `capacitor-native-wrapper`.
 
+Screen designs (app and ERP): https://claude.ai/artifact/RFGEmnVzZ9cGeW2qBde9pG
+
 ## Try it
 
 - **On a phone:** GitHub → Actions → the latest "Test and build APK" run → download `agrohands-field-sales-test-apk`,
