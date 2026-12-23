@@ -32,3 +32,4 @@ ios/App/App/config.xml
 ios/App/CapApp-SPM/.build/
 ios/DerivedData/
 xcuserdata/
+logs/
