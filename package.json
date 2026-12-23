@@ -1,42 +1,37 @@
 {
   "name": "agrohands-field-sales",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "private": true,
-  "description": "Agro Hands Field Sales: the app a distributor's sales executive uses to visit retailers, take orders, explain schemes and collect payments.",
-  "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build:web": "vite build",
-    "update:url": "node scripts/update-url.js",
-    "sync": "cap sync",
-    "build": "npm run build:web && npm run update:url && npm run sync",
-    "android": "cap open android",
-    "ios": "cap open ios",
-    "assets": "capacitor-assets generate --iconBackgroundColor #ffffff --splashBackgroundColor #ffffff",
-    "test": "vitest run"
-  },
-  "engines": {
-    "node": ">=22"
+    "dev": "next dev --port 3044",
+    "build": "next build --webpack",
+    "start": "next start --port 3044",
+    "lint": "eslint",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
-    "@capacitor/android": "^8.7.1",
-    "@capacitor/app": "^8.1.3",
-    "@capacitor/camera": "^8.2.10",
-    "@capacitor/core": "^8.7.1",
-    "@capacitor/geolocation": "^8.2.7",
-    "@capacitor/ios": "^8.7.1",
-    "@capacitor/network": "^8.0.2",
-    "@capacitor/splash-screen": "^8.0.3",
-    "@fontsource/poppins": "^5.3.1",
-    "leaflet": "1.9",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "@capacitor/core": "^8.2.0",
+    "@capacitor/geolocation": "^8.0.0",
+    "@ducanh2912/next-pwa": "^10.2.9",
+    "clsx": "^2.1.1",
+    "date-fns": "^4.1.0",
+    "dompurify": "^3.4.13",
+    "lucide-react": "^0.577.0",
+    "next": "16.2.1",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tailwind-merge": "^3.5.0",
+    "leaflet": "^1.9.4"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.7.1",
-    "@vitejs/plugin-react": "^5.0.0",
+    "@tailwindcss/postcss": "^4",
+    "babel-plugin-react-compiler": "1.0.0",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.1",
     "fake-indexeddb": "^6.2.5",
-    "vite": "^7.0.0",
-    "vitest": "^3.2.4"
+    "jsdom": "^30.0.1",
+    "tailwindcss": "^4",
+    "vitest": "^4.1.10"
   }
 }

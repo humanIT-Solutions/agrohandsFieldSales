@@ -1,0 +1,29 @@
+{
+  "nav.home": "Home",
+  "nav.customers": "Customers",
+  "nav.schemes": "Schemes",
+  "nav.purchases": "Purchases",
+  "nav.receipts": "Receipts",
+  "nav.day": "My day",
+  "nav.account": "Account",
+  "route.title": "My route",
+
+  "offline.banner": "Offline — your work is saved on this phone",
+  "offline.pending": "{{count}} waiting to send",
+  "offline.savedAt": "Showing data saved {{when}}",
+  "offline.savedData": "Showing saved data",
+  "offline.signedOut": "Sign-in ended — sign in again to send your work",
+
+  "common.tryAgain": "Try again",
+  "common.save": "Save",
+  "common.cancel": "Cancel",
+  "common.back": "Back",
+  "common.loading": "Loading…",
+  "common.search": "Search",
+  "common.all": "All",
+  "common.today": "Today",
+  "common.none": "None",
+  "common.done": "Done",
+
+  "visit.title": "Visit"
+}
