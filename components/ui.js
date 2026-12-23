@@ -2,12 +2,14 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { back } from '@/lib/nav'
 import { initials, plural, rupees } from '@/lib/format'
 import Icon from '@/components/Icon'
+import { useTranslation } from '@/contexts/I18nContext'
 
 export function Bar({ title, sub, onBack, backTo, children }) {
+  const { t } = useTranslation()
   const hasBack = Boolean(onBack || backTo)
   return (
     <header className={`bar ${hasBack ? 'has-back' : ''}`}>
-      {hasBack && <button type="button" className="tap" aria-label="Back" onClick={onBack || (() => back(backTo))}><Icon name="back" /></button>}
+      {hasBack && <button type="button" className="tap" aria-label={t("Back")} onClick={onBack || (() => back(backTo))}><Icon name="back" /></button>}
       <div className="bar-text"><h1 className="bar-title">{title}</h1>{sub && <p className="bar-sub">{sub}</p>}</div>
       {children}
     </header>
@@ -28,9 +30,10 @@ export function Segments({ options, value, onChange, label }) {
   )
 }
 export function Chips({ options, value, onChange, label }) {
+  const { t } = useTranslation()
   return (
     <fieldset className="fld"><legend style={{ marginBottom: 6 }}>{label}</legend>
-      <div className="chips">{options.map((option) => <button key={option} type="button" className="chip" aria-pressed={value === option} onClick={() => onChange(option)}>{option}</button>)}</div>
+      <div className="chips">{options.map((option) => <button key={option} type="button" className="chip" aria-pressed={value === option} onClick={() => onChange(option)}>{t(option)}</button>)}</div>
     </fieldset>
   )
 }
@@ -44,9 +47,10 @@ export function Meter({ pct, label }) {
   return <div className="meter" role="progressbar" aria-label={label} aria-valuenow={Math.min(100, pct)} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${Math.min(100, pct)}%` }} /></div>
 }
 export function DueStatus({ row }) {
-  if (row.overdue > 0) return <span className="st st-bad">{plural(row.late, 'day')} late</span>
-  if (row.due > 0) return <span className="st">Not due yet</span>
-  return <span className="st st-ok">Paid up</span>
+  const { t } = useTranslation()
+  if (row.overdue > 0) return <span className="st st-bad">{t('{{n}} days late', { n: row.late })}</span>
+  if (row.due > 0) return <span className="st">{t('Not due yet')}</span>
+  return <span className="st st-ok">{t('Paid up')}</span>
 }
 export function CustomerRow({ row, meta, onClick, end }) {
   return (

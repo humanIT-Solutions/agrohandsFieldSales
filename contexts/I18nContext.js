@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { getCookie, setCookie } from "@/utils/fun";
+import { setI18nRuntime } from "@/lib/i18n-runtime";
 
 const SUPPORTED = ["en", "hi", "te", "kn"];
 const DEFAULT   = "en";
@@ -17,8 +18,12 @@ export function I18nProvider({ children }) {
     switchingRef.current = true;
     try {
       const data = await fetch(`/locales/${lang}.json`).then((r) => r.json());
+      // Always keep a fresh EN copy for per-key fallback
+      const en = lang === DEFAULT ? data : await fetch(`/locales/${DEFAULT}.json`).then((r) => r.json());
       setMessages(data);
+      setEnMsgs(en);
       setLocale(lang);
+      setI18nRuntime(lang, data, en); // keep the non-component helpers in step
       // Persist to cookie so it survives page reload
       try {
         const session = getCookie("fieldsales_session");
@@ -26,13 +31,6 @@ export function I18nProvider({ children }) {
           setCookie("fieldsales_session", encodeURIComponent(JSON.stringify({ ...session, lang })), 720);
         }
       } catch {}
-      // Always keep a fresh EN copy for per-key fallback
-      if (lang !== DEFAULT) {
-        const en = await fetch(`/locales/${DEFAULT}.json`).then((r) => r.json());
-        setEnMsgs(en);
-      } else {
-        setEnMsgs(data);
-      }
       if (typeof window !== "undefined") document.documentElement.lang = lang;
     } catch {
       if (lang !== DEFAULT) {
@@ -49,12 +47,14 @@ export function I18nProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    let saved = DEFAULT;
+    let saved = null;
     if (typeof window !== "undefined") {
       const parsed = getCookie("fieldsales_session");
       if (parsed && parsed.lang) saved = parsed.lang;
+      // First run on this phone: follow the device language if it's one we have.
+      if (!saved) saved = (navigator.language || "").slice(0, 2);
     }
-    const lang  = SUPPORTED.includes(saved) ? saved : DEFAULT;
+    const lang = SUPPORTED.includes(saved) ? saved : DEFAULT;
     loadLocale(lang);
   }, [loadLocale]);
 
