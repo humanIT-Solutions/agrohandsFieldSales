@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/router";
 import { useApp } from "@/lib/store";
-import { go } from "@/lib/nav";
+import { go, swap } from "@/lib/nav";
 import Icon from "@/components/Icon";
 import OfflineBanner from "@/components/OfflineBanner";
 import { Toast } from "@/components/ui";
@@ -28,8 +28,9 @@ export default function AppShell({ children }) {
 
   useEffect(() => {
     if (!state.ready) return;
-    if (!state.mode && !bare) go("login");
-    if (state.mode && path === "/login") go("home");
+    // Replace (not push) so Back can't land on a blank gated page.
+    if (!state.mode && !bare) swap("login");
+    if (state.mode && path === "/login") swap("home");
   }, [state.ready, state.mode, bare, path]);
 
   if (!state.ready) return <div className="app" />;
